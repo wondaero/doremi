@@ -57,6 +57,9 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 .top{display: flex; align-items: center; justify-content: space-between; gap: 12px;}
 .logo{display: flex; align-items: baseline; gap: 8px;}
 .logo h1{margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em;}
+.home{border-radius: 8px; padding: 0 2px; margin: 0 -2px; transition: transform .08s;}
+.home:active{transform: scale(.95);}
+@media (hover: hover){ .home:hover h1{opacity: .8;} }
 .logo h1 b{color: var(--accent);}
 .logo small{color: var(--ink-2); font-size: 13px; font-weight: 500;}
 .stats{display: flex; gap: 6px;}
@@ -206,7 +209,7 @@ button.chip:active{transform: scale(.96);}
     transition: background .06s;
 }
 .key.white:first-child{border-top-left-radius: 10px;}
-.key.white:last-of-type{border-top-right-radius: 10px;}
+.key.white.last{border-top-right-radius: 10px;}
 .key.black{
     position: absolute; top: 0; z-index: 2;
     width: calc(100% / var(--whites) * .6);
@@ -299,7 +302,7 @@ dialog.sheet::backdrop{background: rgba(34,28,23,.45);}
 <div class="app">
     <header class="top">
         <div class="logo">
-            <h1>도<b>레</b>미</h1>
+            <button class="home" id="homeBtn" title="처음으로 (Esc)" aria-label="처음으로"><h1>도<b>레</b>미</h1></button>
             <small>청음 받아쓰기</small>
         </div>
         <div class="stats">
@@ -334,7 +337,7 @@ dialog.sheet::backdrop{background: rgba(34,28,23,.45);}
 
     <div class="piano-wrap">
         <div class="piano show-names" id="piano"></div>
-        <p class="foot">키보드: A W S E D F T G Y H U J K · Space 듣기 · Backspace 지우기 · Enter 제출/다음</p>
+        <p class="foot">키보드: A W S E D F T G Y H U J K · Space 듣기 · Backspace 지우기 · Enter 제출/다음 · Esc 처음으로</p>
         <p class="credit">피아노 음원: <a href="https://github.com/Tonejs/audio/tree/master/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a> © Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> (음높이 조정·길이 편집)</p>
     </div>
 </div>
@@ -934,6 +937,16 @@ function setLevel(lv){
     render();
 }
 
+/** 처음 화면으로. 문제를 풀다 그만두면 연속 만점은 끊김 */
+function goHome(){
+    if(sheetOpen()) return;
+    const abandoned = state.phase === 'listening' || state.phase === 'answering';
+    if(state.phase === 'idle' && !state.playing) return;
+    if(abandoned && state.streak){ state.streak = 0; }
+    resetRound();
+    render();
+}
+
 function isQuizLocked(){ return state.phase === 'listening' || state.phase === 'answering'; }
 
 /* ---------- 보관함 ---------- */
@@ -1344,8 +1357,8 @@ function renderPiano(){
     if(!els.piano.childElementCount){
         const kbd = k => `<span class="kbd">${k}</span>`;
         let html = '';
-        NOTES.filter(n => !n.sharp).forEach(n => {
-            html += `<button class="key white" data-id="${n.id}" aria-label="${n.name}"><span class="lbl"><span class="nm">${n.name}</span>${kbd(n.key)}</span></button>`;
+        NOTES.filter(n => !n.sharp).forEach((n, i, arr) => {
+            html += `<button class="key white${i === arr.length - 1 ? ' last' : ''}" data-id="${n.id}" aria-label="${n.name}"><span class="lbl"><span class="nm">${n.name}</span>${kbd(n.key)}</span></button>`;
         });
         NOTES.filter(n => n.sharp).forEach(n => {
             html += `<button class="key black" data-id="${n.id}" style="--pos:${n.pos}" aria-label="${n.name}"><span class="lbl">${kbd(n.key)}</span></button>`;
@@ -1571,6 +1584,8 @@ els.controls.addEventListener('click', e => {
     })[b.dataset.act]();
 });
 
+$('homeBtn').addEventListener('click', e => { goHome(); e.currentTarget.blur(); });
+
 els.levelSeg.addEventListener('click', e => {
     const b = e.target.closest('[data-level]');
     if(b && !b.disabled){ setLevel(b.dataset.level); b.blur(); }
@@ -1611,6 +1626,9 @@ window.addEventListener('keydown', e => {
     }else if(k === 'backspace' || k === 'delete'){
         e.preventDefault();
         removeNote(state.answer.length - 1);
+    }else if(k === 'escape'){
+        e.preventDefault();
+        goHome();
     }else if(k === 'enter'){
         e.preventDefault();
         if(state.phase === 'answering') submit();
