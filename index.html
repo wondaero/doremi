@@ -230,6 +230,8 @@ button.chip:active{transform: scale(.96);}
 @media (hover: none){ .key .kbd{display: none;} }
 
 .foot{text-align: center; font-size: 12px; color: var(--ink-3); margin: 16px 0 0;}
+.credit{text-align: center; font-size: 11px; color: var(--ink-3); margin: 8px 0 0;}
+.credit a{color: inherit;}
 @media (hover: none){ .foot{display: none;} }
 
 /* ---------- 보관함 ---------- */
@@ -333,6 +335,7 @@ dialog.sheet::backdrop{background: rgba(34,28,23,.45);}
     <div class="piano-wrap">
         <div class="piano show-names" id="piano"></div>
         <p class="foot">키보드: A W S E D F T G Y H U J K · Space 듣기 · Backspace 지우기 · Enter 제출/다음</p>
+        <p class="credit">피아노 음원: <a href="https://github.com/Tonejs/audio/tree/master/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a> © Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> (음높이 조정·길이 편집)</p>
     </div>
 </div>
 
@@ -436,7 +439,7 @@ const FREE_COUNT = {easy: [3, 4], normal: [4, 6], hard: [5, 7]};
 const BPM = 96;
 const BEAT_SEC = 60 / BPM;
 const FREE_BEAT = 0.72;   // 리듬 끔: 음 간격(초)
-const NOTE_LEN = 0.74;    // 음원 길이(초)
+const TAIL = 0.35;        // 마지막 음 뒤 여운(초)
 
 /* =========================================================
  * 저장
@@ -510,35 +513,52 @@ const audio = (() => {
         s.buffer = b; s.connect(ctx.destination); s.start(0);
     }
 
-    function playAt(id, when){
+    /** 음 재생. dur(초)를 주면 그 길이 뒤 건반을 뗀 것처럼 소리를 줄인다. */
+    function playAt(id, when, dur){
         if(mode === 'html'){
             const a = fallback[id];
             try{ a.currentTime = 0; }catch(e){}
             const p = a.play();
             if(p && p.catch) p.catch(() => {});
-            return;
+            return null;
         }
         const buf = buffers[id];
-        if(!buf) return;
+        if(!buf) return null;
         const src = ctx.createBufferSource();
         const g = ctx.createGain();
         src.buffer = buf;
         src.connect(g); g.connect(master);
-        // 끝부분을 부드럽게 줄여 클릭음 방지
-        const end = when + buf.duration;
         g.gain.setValueAtTime(1, when);
-        g.gain.setValueAtTime(1, Math.max(when, end - 0.06));
-        g.gain.linearRampToValueAtTime(0.0001, end);
         src.start(when);
+        const voice = {src, g, start: when, released: false};
         active.push(src);
         src.onended = () => { active = active.filter(s => s !== src); };
+        if(dur != null) releaseAt(voice, when + dur);
+        return voice;
+    }
+
+    // 건반을 떼는 효과: 짧은 감쇠 후 정지
+    function releaseAt(v, t){
+        if(!v || v.released) return;
+        v.released = true;
+        t = Math.max(t, ctx.currentTime);
+        v.g.gain.cancelScheduledValues(t);
+        v.g.gain.setValueAtTime(1, t);
+        v.g.gain.setTargetAtTime(0, t, 0.07);
+        try{ v.src.stop(t + 0.6); }catch(e){}
+    }
+
+    // 짧게 톡 쳐도 음높이를 알아들을 수 있게 최소 길이 보장
+    function release(v){
+        if(!v || mode !== 'webaudio') return;
+        releaseAt(v, Math.max(ctx.currentTime, v.start + 0.3));
     }
 
     function now(){ return ctx && mode === 'webaudio' ? ctx.currentTime : performance.now() / 1000; }
 
     function play(id){
         unlock();
-        playAt(id, now());
+        return playAt(id, now());
     }
 
     let seqToken = 0;
@@ -567,7 +587,7 @@ const audio = (() => {
         const t0 = now() + lead;
 
         events.forEach((ev, i) => {
-            if(mode === 'webaudio') playAt(ev.id, t0 + ev.t);
+            if(mode === 'webaudio') playAt(ev.id, t0 + ev.t, ev.sec + 0.03);
             seqTimers.push(setTimeout(() => {
                 if(token !== seqToken) return;
                 if(mode === 'html') playAt(ev.id, 0);
@@ -586,7 +606,7 @@ const audio = (() => {
         });
     }
 
-    return {load, unlock, play, sequence, stopAll};
+    return {load, unlock, play, release, sequence, stopAll};
 })();
 
 /* =========================================================
@@ -713,7 +733,7 @@ function melodyEvents(m, pitchOverride){
         tick += x.d;
     });
     const last = evs[evs.length - 1];
-    const total = Math.max(tick * tickSec, last ? last.t + NOTE_LEN : 0);
+    const total = Math.max(tick * tickSec, last ? last.t + last.sec : 0) + TAIL;
     return {events: evs, total};
 }
 
@@ -1481,15 +1501,17 @@ function pressKey(id){
     audio.unlock();
     const p = state.phase;
     if(p === 'answering'){
-        if(state.playing) return;
+        if(state.playing) return null;
         addNote(id);
     }else if(p === 'idle' || p === 'result'){
-        audio.play(id);
+        return audio.play(id);
     }
+    return null;
 }
 
 // 건반: pointerdown으로 즉시 반응, 손가락으로 미끄러지며 연주 가능
-const downKeys = new Map();
+const downKeys = new Map();   // pointerId -> 건반
+const voices = new Map();     // pointerId 또는 키 -> 재생 중인 음
 function keyFromPoint(x, y){
     const el = document.elementFromPoint(x, y);
     return el && el.closest ? el.closest('.key') : null;
@@ -1499,15 +1521,18 @@ function keyDown(el, pid){
     const prev = downKeys.get(pid);
     if(prev === el) return;
     if(prev) prev.classList.remove('down');
+    audio.release(voices.get(pid));
     downKeys.set(pid, el);
     if(state.playing && isQuizLocked()) return;
     el.classList.add('down');
-    pressKey(+el.dataset.id);
+    voices.set(pid, pressKey(+el.dataset.id));
 }
 function keyUp(pid){
     const el = downKeys.get(pid);
     if(el) el.classList.remove('down');
     downKeys.delete(pid);
+    audio.release(voices.get(pid));
+    voices.delete(pid);
 }
 els.piano.addEventListener('pointerdown', e => {
     if(e.button > 0) return;
@@ -1574,11 +1599,9 @@ window.addEventListener('keydown', e => {
     if(KEYMAP[k] && !e.repeat){
         e.preventDefault();
         const el = els.piano.querySelector(`[data-id="${KEYMAP[k]}"]`);
-        if(!(state.playing && isQuizLocked())){
-            el.classList.add('down');
-            setTimeout(() => el.classList.remove('down'), 140);
-        }
-        pressKey(KEYMAP[k]);
+        if(!(state.playing && isQuizLocked())) el.classList.add('down');
+        audio.release(voices.get('k' + k));
+        voices.set('k' + k, pressKey(KEYMAP[k]));
         return;
     }
     if(e.target.closest && e.target.closest('button') && (k === ' ' || k === 'enter')) return; // 포커스된 버튼 기본 동작 존중
@@ -1593,6 +1616,15 @@ window.addEventListener('keydown', e => {
         if(state.phase === 'answering') submit();
         else if(state.phase === 'result' || state.phase === 'idle') listen();
     }
+});
+
+window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if(!KEYMAP[k]) return;
+    const el = els.piano.querySelector(`[data-id="${KEYMAP[k]}"]`);
+    if(el) el.classList.remove('down');
+    audio.release(voices.get('k' + k));
+    voices.delete('k' + k);
 });
 
 // 탭 전환 시 재생 정리
