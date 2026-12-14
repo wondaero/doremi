@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- 높은음자리표·샵 기호만 담은 서브셋 폰트 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E%E2%99%AF&display=block">
+<!-- 높은음자리표·샵·쉼표 기호만 담은 서브셋 폰트 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E%E2%99%AF%F0%9D%84%BB%F0%9D%84%BC%F0%9D%84%BD%F0%9D%84%BE%F0%9D%84%BF%F0%9D%85%80&display=block">
 <style>
 :root{
     --bg: #faf6ef;
@@ -22,6 +22,7 @@
     --line: #e8dfd3;
     --accent: #f27a1a;
     --accent-soft: #fde8d4;
+    --star: #f5b400;
     --good: #16a34a;
     --bad: #e11d48;
     --radius: 18px;
@@ -68,9 +69,12 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 }
 .chip strong{color: var(--ink); font-weight: 800;}
 .chip.bump{animation: bump .5s ease;}
+button.chip:active{transform: scale(.96);}
+.chip .star{color: var(--star);}
 @keyframes bump{40%{transform: scale(1.18);}}
 
 .options{display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;}
+.opt-right{display: flex; gap: 14px;}
 .seg{
     display: inline-flex; background: #f1ebe2; border-radius: 12px; padding: 3px;
 }
@@ -82,8 +86,9 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 .seg button:disabled:not([aria-pressed="true"]){opacity: .45;}
 .seg-desc{font-size: 12px; color: var(--ink-3); margin-left: 2px;}
 .toggle{
-    display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink-2);
+    display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: var(--ink-2);
 }
+.toggle:disabled{opacity: .45;}
 .toggle i{
     width: 36px; height: 22px; border-radius: 999px; background: #e3dace; position: relative; transition: background .15s;
 }
@@ -107,29 +112,48 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 
 .staff{display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none;}
 .staff .ln{stroke: #cfc4b6; stroke-width: 1;}
+.staff .bar{stroke: #a99d91; stroke-width: 1.2;}
+.staff .bar.end{stroke-width: 3;}
 .staff .clef{font-family: 'Noto Music', serif; font-size: 66px; fill: #8a7d72;}
+.staff .tsig{font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 25px; fill: #6f6359;}
 .staff .slot-bg{fill: transparent; transition: fill .2s;}
 .staff .slot-bg.current{fill: var(--accent-soft);}
 .staff .slot-bg.playing{fill: #fff0c2;}
-.staff .slot-mark{stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 2 3; fill: none;}
-.staff .slot-mark.current{stroke: var(--accent); stroke-dasharray: none;}
+
 .staff .note{fill: var(--ink); stroke: var(--ink); cursor: pointer;}
-.staff .note .stem, .staff .note .ledger{stroke-width: 1.4; fill: none;}
-.staff .note .sharp{font-family: 'Noto Music', serif; font-size: 17px; stroke: none;}
+.staff .note .head{stroke-width: 0;}
+.staff .note .head.hollow{fill: var(--card); stroke-width: 1.7;}
+.staff .note .stem, .staff .note .ledger, .staff .note .flag{stroke-width: 1.4; fill: none;}
+.staff .note .sharp line{stroke-width: 1.1;}
+.staff .note .sharp path{stroke: none;}
+.staff .note .dot{stroke: none;}
 .staff .note .hit{fill: transparent; stroke: none;}
+.staff .beam{stroke: none; fill: var(--ink);}
+.staff .rest{font-family: 'Noto Music', serif; font-size: 48px; fill: #4a413a;}
+.staff .rest.playing{fill: var(--accent);}
+.staff .rest-dot{fill: #4a413a;}
+.staff .tup line{stroke: #8a7d72; stroke-width: 1;}
+.staff .tup text{font-size: 10px; font-weight: 800; font-style: italic; fill: #6f6359; font-family: Georgia, serif;}
 .staff .note.new{animation: pop .25s ease-out;}
 .staff .note.good{fill: var(--good); stroke: var(--good);}
+.staff .beam.good{fill: var(--good);}
 .staff .note.bad{fill: var(--bad); stroke: var(--bad);}
+.staff .beam.bad{fill: var(--bad);}
+.staff .note.slot{fill: var(--ink-3); stroke: var(--ink-3); cursor: default;}
+.staff .note.slot .head{fill: #e9e1d6; stroke-width: 1.3; stroke-dasharray: 2 2.2;}
+.staff .note.slot .head.hollow{fill: var(--card);}
+.staff .note.slot.current .head{fill: #fbd3ae;}
+.staff .note.slot.current .head.hollow{fill: var(--card);}
+.staff .beam.slot{fill: var(--ink-3);}
+.staff .note.slot.current{fill: var(--accent); stroke: var(--accent);}
+.staff .note.slot.current .head{stroke-dasharray: none;}
 .staff .note.ghost{fill: var(--accent); stroke: var(--accent); opacity: .55; cursor: default;}
 .staff .note.playing .head{filter: drop-shadow(0 0 4px rgba(242,122,26,.9));}
 .staff.locked .note{cursor: default;}
 @keyframes pop{from{transform: translateY(-6px); opacity: 0;}}
 
-.marks{
-    display: grid; gap: 4px; min-height: 22px; margin-top: 2px;
-    padding-left: calc(100% * 74 / 360); padding-right: calc(100% * 12 / 360);
-}
-.marks span{text-align: center; font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--ink-2);}
+.marks{position: relative; height: 20px; margin-top: 2px;}
+.marks span{position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; font-weight: 800; white-space: nowrap;}
 .marks .good{color: var(--good);}
 .marks .bad{color: var(--bad);}
 
@@ -146,14 +170,17 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 .btn:disabled{opacity: .4;}
 .btn.primary{background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(242,122,26,.28);}
 .btn.wide{flex: 1 1 auto; max-width: 320px;}
-.controls.row3{flex-wrap: nowrap;}
-.controls.row3 .btn{flex: 1 1 0; min-width: 0; max-width: 200px; padding: 0 8px; white-space: nowrap;}
+.btn.icon{width: 52px; padding: 0; flex: none;}
+.btn.icon.on{color: var(--star);}
+.controls.row{flex-wrap: nowrap;}
+.controls.row .btn:not(.icon){flex: 1 1 0; min-width: 0; max-width: 200px; padding: 0 8px; white-space: nowrap;}
 .btn .badge{
     min-width: 20px; height: 20px; border-radius: 999px; padding: 0 6px;
     background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 800;
     display: inline-flex; align-items: center; justify-content: center;
 }
-.btn svg{width: 18px; height: 18px; fill: currentColor;}
+.btn svg{width: 18px; height: 18px; fill: currentColor; flex: none;}
+.btn.icon svg{width: 22px; height: 22px;}
 
 /* ---------- piano ---------- */
 .piano-wrap{margin-top: auto; padding-top: 4px;}
@@ -205,6 +232,43 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 .foot{text-align: center; font-size: 12px; color: var(--ink-3); margin: 16px 0 0;}
 @media (hover: none){ .foot{display: none;} }
 
+/* ---------- 보관함 ---------- */
+dialog.sheet{
+    width: min(600px, calc(100% - 20px));
+    max-height: min(80vh, 720px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgba(40,25,10,.3);
+    overflow: hidden;
+}
+dialog.sheet[open]{display: flex; flex-direction: column;}
+dialog.sheet::backdrop{background: rgba(34,28,23,.45);}
+.sheet-head{display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px;}
+.sheet-head h2{margin: 0; font-size: 19px; font-weight: 800;}
+.sheet-head h2 span{color: var(--ink-3); font-weight: 700; margin-left: 4px;}
+.sheet-close{width: 36px; height: 36px; border-radius: 50%; font-size: 22px; color: var(--ink-2);}
+.sheet-close:hover{background: #efe8dd;}
+.saved-list{list-style: none; margin: 0; padding: 0 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;}
+.saved-list li{background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 10px 12px 12px;}
+.saved-list .staff{margin: -4px 0 0;}
+.saved-meta{display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px;}
+.saved-meta p{margin: 0; font-size: 12px; color: var(--ink-2); line-height: 1.4; min-width: 0;}
+.saved-meta p b{color: var(--ink); font-weight: 700; display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.saved-acts{display: flex; gap: 6px; flex: none;}
+.saved-acts button{
+    height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px;
+    background: #f3ede4; font-size: 13px; font-weight: 700; color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.saved-acts button svg{width: 16px; height: 16px; fill: currentColor;}
+.saved-acts button.confirm{background: var(--bad); color: #fff;}
+.saved-acts button.playing{background: var(--accent); color: #fff;}
+.empty{padding: 30px 10px 40px; text-align: center; color: var(--ink-2); font-size: 14px; line-height: 1.6;}
+
 /* ---------- toast ---------- */
 .toast{
     position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); z-index: 10;
@@ -217,10 +281,12 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
 }
 .toast.show{transform: translate(-50%, 0); opacity: 1; visibility: visible;}
 
-@media (max-width: 380px){
+@media (max-width: 400px){
     .guide{font-size: 16px;}
     .btn{padding: 0 14px; font-size: 15px;}
     .logo small{display: none;}
+    .seg button{padding: 7px 10px;}
+    .seg-desc{display: none;}
 }
 @media (prefers-reduced-motion: reduce){
     *{animation: none !important; transition: none !important;}
@@ -237,6 +303,7 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
         <div class="stats">
             <span class="chip" id="streakChip" title="연속 만점">🔥 <strong id="streak">0</strong></span>
             <span class="chip" title="이 난이도 최고 연속 만점">최고 <strong id="best">0</strong></span>
+            <button class="chip" id="savedBtn" title="보관함"><span class="star">★</span> <strong id="savedCount">0</strong></button>
         </div>
     </header>
 
@@ -249,7 +316,10 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
             </div>
             <span class="seg-desc" id="levelDesc"></span>
         </div>
-        <button class="toggle" id="namesToggle" aria-pressed="true"><i></i>계이름</button>
+        <div class="opt-right">
+            <button class="toggle" id="rhythmToggle" aria-pressed="true" title="박자가 있는 멜로디로 출제"><i></i>리듬</button>
+            <button class="toggle" id="namesToggle" aria-pressed="true"><i></i>계이름</button>
+        </div>
     </div>
 
     <main class="stage">
@@ -265,6 +335,15 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
         <p class="foot">키보드: A W S E D F T G Y H U J K · Space 듣기 · Backspace 지우기 · Enter 제출/다음</p>
     </div>
 </div>
+
+<dialog class="sheet" id="savedSheet" aria-labelledby="savedTitle">
+    <div class="sheet-head">
+        <h2 id="savedTitle">보관함<span id="savedTitleCount"></span></h2>
+        <button class="sheet-close" id="savedClose" aria-label="닫기">×</button>
+    </div>
+    <ul class="saved-list" id="savedList"></ul>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -274,6 +353,7 @@ button:focus-visible{outline: 3px solid var(--accent); outline-offset: 2px;}
  * 음 정보
  * step: 악보상 위치(가온 도 = 0, 한 칸/줄마다 +1)
  * pos : 흑건이 놓일 흰건반 경계 번호
+ * midi: MIDI 음 번호 (가온 도 = 60)
  * ========================================================= */
 const NOTES = [
     {id: 1,  name: '도',   step: 0, key: 'a'},
@@ -290,18 +370,72 @@ const NOTES = [
     {id: 12, name: '시',   step: 6, key: 'j'},
     {id: 13, name: '도',   step: 7, key: 'k'},
 ];
+NOTES.forEach(n => n.midi = 59 + n.id);
 const NOTE = Object.fromEntries(NOTES.map(n => [n.id, n]));
 const KEYMAP = Object.fromEntries(NOTES.map(n => [n.key, n.id]));
-const WHITE_IDS = NOTES.filter(n => !n.sharp).map(n => n.id);
+const WHITE_IDS = NOTES.filter(n => !n.sharp).map(n => n.id);   // 음계 단계 0~7
 const ALL_IDS = NOTES.map(n => n.id);
 
-const LEVELS = {
-    easy:   {label: '쉬움',   len: 3, pool: WHITE_IDS, desc: '흰건반 · 3음'},
-    normal: {label: '보통',   len: 5, pool: WHITE_IDS, desc: '흰건반 · 5음'},
-    hard:   {label: '어려움', len: 5, pool: ALL_IDS,   desc: '반음 포함 · 5음'},
-};
+/* =========================================================
+ * 박자 단위: 1박(4분음표) = 24틱
+ * 32분음표 3, 16분 6, 8분 12, 4분 24, 2분 48, 온음표 96
+ * 셋잇단 8분 8, 셋잇단 4분 16, 여섯잇단 16분 4
+ * ========================================================= */
+const TPB = 24;
+const BAR = TPB * 4;
 
-const BEAT = 0.72;        // 멜로디 음 간격(초)
+/**
+ * 리듬 조각. 숫자 = 음표 틱, 음수 = 쉼표 틱
+ * at: 시작 가능한 박(4/4 기준), tier: 1 쉬움 / 2 보통 / 3 어려움, tup: 잇단음표
+ */
+const CELLS = [
+    // tier 1
+    {items: [24],             at: [0, 1, 2, 3], tier: 1, w: 5},
+    {items: [12, 12],         at: [0, 1, 2, 3], tier: 1, w: 3},
+    {items: [48],             at: [0, 2],       tier: 1, w: 2},
+    {items: [36, 12],         at: [0, 2],       tier: 1, w: 1.5},
+    {items: [72],             at: [0],          tier: 1, w: .4},
+    {items: [96],             at: [0],          tier: 1, w: .2},
+    {items: [-24],            at: [0, 1, 2, 3], tier: 1, w: .8},
+    {items: [-12, 12],        at: [0, 1, 2, 3], tier: 1, w: .6},
+    {items: [-96],            at: [0],          tier: 1, w: .15},   // 마디 전체 쉼(2마디일 때 한 마디만 가능)
+    {items: [12, -12],        at: [0, 1, 2, 3], tier: 1, w: .3},
+    // tier 2
+    {items: [6, 6, 6, 6],     at: [0, 1, 2, 3], tier: 2, w: 1.3},
+    {items: [12, 6, 6],       at: [0, 1, 2, 3], tier: 2, w: 1.5},
+    {items: [6, 6, 12],       at: [0, 1, 2, 3], tier: 2, w: 1.3},
+    {items: [18, 6],          at: [0, 1, 2, 3], tier: 2, w: 1.5},
+    {items: [8, 8, 8],        at: [0, 1, 2, 3], tier: 2, w: 1.3, tup: 3},
+    {items: [-48],            at: [0, 2],       tier: 2, w: .3},
+    {items: [-6, 6, 12],      at: [0, 1, 2, 3], tier: 2, w: .3},
+    // tier 3
+    {items: [4, 4, 4, 4, 4, 4], at: [0, 1, 2, 3], tier: 3, w: .9, tup: 6},
+    {items: [3, 3, 6, 12],    at: [0, 1, 2, 3], tier: 3, w: .6},
+    {items: [12, 6, 3, 3],    at: [0, 1, 2, 3], tier: 3, w: .6},
+    {items: [3, 3, 3, 3, 6, 6], at: [0, 1, 2, 3], tier: 3, w: .35},
+    {items: [16, 16, 16],     at: [0, 2],       tier: 3, w: .7, tup: 3},
+    {items: [8, -8, 8],       at: [0, 1, 2, 3], tier: 3, w: .35, tup: 3},
+];
+// 마지막을 길게(또는 쉼표로) 끝내는 조각
+const ENDINGS = [
+    {items: [48],       w: 4},
+    {items: [72],       w: 1.2},
+    {items: [96],       w: .6},
+    {items: [24],       w: 1},
+    {items: [24, -24],  w: 1},
+];
+CELLS.concat(ENDINGS).forEach(c => c.span = c.items.reduce((s, x) => s + Math.abs(x), 0));
+
+const LEVELS = {
+    easy:   {label: '쉬움',   bars: [1, 1], count: [3, 5],  tier: 1, maxLeap: 2, chromatic: false, desc: '흰건반 · 1마디'},
+    normal: {label: '보통',   bars: [1, 2], count: [4, 8],  tier: 2, maxLeap: 4, chromatic: false, desc: '흰건반 · 2마디 · 16분·셋잇단'},
+    hard:   {label: '어려움', bars: [2, 2], count: [6, 12], tier: 3, maxLeap: 5, chromatic: true,  desc: '반음 · 2마디 · 32분·여섯잇단'},
+};
+const FREE_COUNT = {easy: [3, 4], normal: [4, 6], hard: [5, 7]};
+
+const BPM = 96;
+const BEAT_SEC = 60 / BPM;
+const FREE_BEAT = 0.72;   // 리듬 끔: 음 간격(초)
 const NOTE_LEN = 0.74;    // 음원 길이(초)
 
 /* =========================================================
@@ -322,7 +456,7 @@ const audio = (() => {
     const fallback = {};
     let mode = 'webaudio';
     let master = null;
-    let active = [];      // 재생 중인 소스
+    let active = [];
     let unlocked = false;
 
     if(ctx){
@@ -421,25 +555,26 @@ const audio = (() => {
         if(mode === 'html') Object.values(fallback).forEach(a => a.pause());
     }
 
-    // 멜로디 재생. 항상 끝나는 Promise를 반환(멈춤 방지)
-    function sequence(ids, onNote){
+    /**
+     * 멜로디 재생. events: [{id, t(초)}], total: 전체 길이(초)
+     * 항상 끝나는 Promise를 반환(멈춤 방지). 중간에 멈추면 false.
+     */
+    function sequence(events, total, onNote){
         stopAll();
         unlock();
         const token = seqToken;
         const lead = 0.12;
         const t0 = now() + lead;
 
-        ids.forEach((id, i) => {
-            const at = t0 + i * BEAT;
-            if(mode === 'webaudio') playAt(id, at);
+        events.forEach((ev, i) => {
+            if(mode === 'webaudio') playAt(ev.id, t0 + ev.t);
             seqTimers.push(setTimeout(() => {
                 if(token !== seqToken) return;
-                if(mode === 'html') playAt(id, 0);
-                onNote && onNote(i, id);
-            }, (lead + i * BEAT) * 1000));
+                if(mode === 'html') playAt(ev.id, 0);
+                onNote && onNote(i, ev);
+            }, (lead + ev.t) * 1000));
         });
 
-        const total = (lead + (ids.length - 1) * BEAT + NOTE_LEN) * 1000;
         return new Promise(resolve => {
             seqResolve = resolve;
             seqTimers.push(setTimeout(() => {
@@ -447,7 +582,7 @@ const audio = (() => {
                 seqResolve = null;
                 onNote && onNote(-1);
                 resolve(true);
-            }, total));
+            }, (lead + total) * 1000));
         });
     }
 
@@ -455,19 +590,213 @@ const audio = (() => {
 })();
 
 /* =========================================================
+ * 멜로디 생성
+ * 멜로디 = {notes: [{id(쉼표면 null), d(틱), rest, g(조각 번호), tup}], rhythm, level}
+ * ========================================================= */
+const rand = n => Math.floor(Math.random() * n);
+const randInt = (a, b) => a + rand(b - a + 1);
+function pickWeighted(list){
+    const sum = list.reduce((s, x) => s + x.w, 0);
+    let r = Math.random() * sum;
+    for(const x of list){ if((r -= x.w) < 0) return x; }
+    return list[list.length - 1];
+}
+
+function makeRhythm(bars, lv, minN, maxN){
+    const cells = CELLS.filter(c => c.tier <= lv.tier);
+    for(let tries = 0; tries < 500; tries++){
+        const out = [];
+        let g = 0;
+        for(let b = 0; b < bars; b++){
+            const last = b === bars - 1;
+            const end = last ? pickWeighted(ENDINGS) : null;
+            const fill = BAR - (end ? end.span : 0);
+            let pos = 0;
+            while(pos < fill){
+                const beat = pos / TPB;
+                const opts = cells.filter(c => c.at.includes(beat) && pos + c.span <= fill);
+                const c = pickWeighted(opts);
+                c.items.forEach(x => out.push({d: Math.abs(x), rest: x < 0, g, tup: c.tup || 0}));
+                g++;
+                pos += c.span;
+            }
+            if(end){ end.items.forEach(x => out.push({d: Math.abs(x), rest: x < 0, g, tup: 0})); g++; }
+        }
+        // 한 마디는 통째로 쉬어도 되지만, 전체에 음이 없으면 안 됨(마지막 마디는 항상 음으로 끝남)
+        const n = out.filter(x => !x.rest).length;
+        if(n === 0) continue;
+        if(n >= minN && n <= maxN) return out;
+    }
+    return Array(Math.min(maxN, bars * 4)).fill(0).map((_, g) => ({d: TPB, rest: false, g, tup: 0}));
+}
+
+/** fast: 빠른 음(16분 이하·잇단음표)은 순차 진행 위주 */
+function makePitches(fastFlags, lv){
+    const n = fastFlags.length;
+    const degs = [];
+    let d = pickWeighted([{v: 0, w: 4}, {v: 2, w: 2}, {v: 4, w: 3}, {v: 7, w: 1}]).v;
+    degs.push(d);
+    let lastIv = 0;
+    for(let i = 1; i < n; i++){
+        if(i === n - 1){
+            // 도로 마무리하는 경향
+            const cands = [0, 7, 4, 2].map((t, k) => ({v: t, w: [6, 6, 2, 1][k] / (1 + Math.abs(t - d))}));
+            const c = cands.filter(x => Math.abs(x.v - d) <= lv.maxLeap);
+            d = c.length ? pickWeighted(c).v : d;
+            degs.push(d);
+            break;
+        }
+        const fast = fastFlags[i];
+        const maxLeap = fast ? 2 : lv.maxLeap;
+        const opts = [];
+        for(let iv = -maxLeap; iv <= maxLeap; iv++){
+            const t = d + iv;
+            if(t < 0 || t > 7) continue;
+            const a = Math.abs(iv);
+            let w = iv === 0 ? (fast ? .3 : 1) : a === 1 ? 6 : a === 2 ? 3 : 1.2 / (a - 1);
+            // 큰 도약 뒤에는 반대 방향 순차 진행
+            if(Math.abs(lastIv) >= 3 && Math.sign(iv) === -Math.sign(lastIv) && a <= 2) w *= 4;
+            // 빠른 음은 같은 방향으로 흐르는 경향(음계 흘림)
+            if(fast && lastIv && Math.sign(iv) === Math.sign(lastIv) && a === 1) w *= 2.5;
+            opts.push({v: t, w, iv});
+        }
+        const pick = pickWeighted(opts);
+        lastIv = pick.iv;
+        d = pick.v;
+        degs.push(d);
+    }
+    const ids = degs.map(x => WHITE_IDS[x]);
+
+    if(lv.chromatic){
+        // 다음 음으로 반음 올라가며 이어지는 경과음 위주로 샵 추가
+        for(let i = 0; i < ids.length - 1; i++){
+            const up = ids[i] + 1;
+            if(!NOTE[up] || !NOTE[up].sharp) continue;
+            const leading = ids[i + 1] === up + 1;
+            if(Math.random() < (leading ? .5 : .12)) ids[i] = up;
+        }
+    }
+    return ids;
+}
+
+function makeMelody(levelKey, rhythm){
+    const lv = LEVELS[levelKey];
+    let items;
+    if(rhythm){
+        const bars = randInt(lv.bars[0], lv.bars[1]);
+        const maxN = Math.min(lv.count[1], bars === 1 ? 7 : lv.count[1]);
+        const minN = Math.min(lv.count[0], maxN);
+        items = makeRhythm(bars, lv, minN, maxN);
+    }else{
+        const [a, b] = FREE_COUNT[levelKey];
+        items = Array(randInt(a, b)).fill(0).map((_, g) => ({d: TPB, rest: false, g, tup: 0}));
+    }
+    const noteItems = items.filter(x => !x.rest);
+    const ids = makePitches(noteItems.map(x => x.d < 12 || x.tup), lv);
+    noteItems.forEach((x, i) => x.id = ids[i]);
+    items.forEach(x => { if(x.rest) x.id = null; });
+    return {notes: items, rhythm, level: levelKey};
+}
+
+/** 음표만(쉼표 제외)의 인덱스 목록 = 받아적을 칸 */
+const slotsOf = m => m.notes.reduce((a, x, i) => (x.rest || a.push(i), a), []);
+
+function melodyEvents(m, pitchOverride){
+    const tickSec = m.rhythm ? BEAT_SEC / TPB : FREE_BEAT / TPB;
+    let tick = 0, k = 0;
+    const evs = [];
+    m.notes.forEach((x, ni) => {
+        if(!x.rest){
+            evs.push({id: pitchOverride ? pitchOverride[k] : x.id, t: tick * tickSec, ni, sec: x.d * tickSec});
+            k++;
+        }
+        tick += x.d;
+    });
+    const last = evs[evs.length - 1];
+    const total = Math.max(tick * tickSec, last ? last.t + NOTE_LEN : 0);
+    return {events: evs, total};
+}
+
+/* =========================================================
+ * MIDI 내보내기 (SMF format 0)
+ * ========================================================= */
+function melodyToMidi(m){
+    const PPQ = 480, SCALE = PPQ / TPB;
+    const vlq = n => {
+        const out = [n & 0x7f];
+        while((n >>= 7)) out.unshift((n & 0x7f) | 0x80);
+        return out;
+    };
+    const evs = [];
+    let t = 0;
+    m.notes.forEach(x => {
+        const len = Math.round((m.rhythm ? x.d : TPB) * SCALE);
+        if(!x.rest){
+            evs.push({t, d: [0x90, NOTE[x.id].midi, 88]});
+            evs.push({t: t + len - 1, d: [0x80, NOTE[x.id].midi, 0], off: true});
+        }
+        t += len;
+    });
+    evs.sort((a, b) => a.t - b.t || (b.off ? 1 : 0) - (a.off ? 1 : 0));
+
+    const us = Math.round(60000000 / BPM);
+    const trk = [
+        0, 0xff, 0x51, 3, (us >> 16) & 255, (us >> 8) & 255, us & 255,
+        0, 0xff, 0x58, 4, 4, 2, 24, 8,
+        0, 0xc0, 0,   // 피아노
+    ];
+    let prev = 0;
+    evs.forEach(e => { trk.push(...vlq(e.t - prev), ...e.d); prev = e.t; });
+    // 마지막 쉼표까지 길이 유지
+    trk.push(...vlq(Math.max(0, t - prev)), 0xff, 0x2f, 0);
+
+    const len = trk.length;
+    const bytes = [
+        0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, (PPQ >> 8) & 255, PPQ & 255,
+        0x4d, 0x54, 0x72, 0x6b, (len >>> 24) & 255, (len >> 16) & 255, (len >> 8) & 255, len & 255,
+        ...trk,
+    ];
+    return new Blob([new Uint8Array(bytes)], {type: 'audio/midi'});
+}
+
+function downloadMidi(m){
+    const d = new Date(m.at || Date.now());
+    const p = x => String(x).padStart(2, '0');
+    const name = `doremi-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.mid`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(melodyToMidi(m));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* =========================================================
  * 상태
  * ========================================================= */
+function normalizeSaved(list){
+    if(!Array.isArray(list)) return [];
+    return list.filter(m => m && Array.isArray(m.notes)).map(m => ({
+        ...m,
+        notes: m.notes.map((x, g) => x.d != null ? x : {id: x.id, d: Math.round((x.dur || 1) * TPB), rest: false, g, tup: 0}),
+    }));
+}
+
 const state = {
     phase: 'idle',          // idle | listening | answering | result
     level: store.get('level', 'normal'),
+    rhythm: store.get('rhythm', true),
     showNames: store.get('showNames', true),
-    quiz: [],
+    melody: null,           // 현재 문제
+    slots: [],              // 음표 인덱스(쉼표 제외)
     answer: [],
     replays: 0,
-    playing: false,         // 멜로디 재생 중
-    playingIndex: -1,
+    playing: false,
+    playingIndex: -1,       // melody.notes 기준
     streak: 0,
     best: store.get('best', {easy: 0, normal: 0, hard: 0}),
+    saved: normalizeSaved(store.get('saved', [])),
     loaded: false,
     lastAdded: -1,
 };
@@ -476,26 +805,23 @@ if(!LEVELS[state.level]) state.level = 'normal';
 const $ = id => document.getElementById(id);
 const els = {
     guide: $('guide'), staff: $('staff'), marks: $('marks'), controls: $('controls'),
-    piano: $('piano'), levelSeg: $('levelSeg'), levelDesc: $('levelDesc'), namesToggle: $('namesToggle'),
+    piano: $('piano'), levelSeg: $('levelSeg'), levelDesc: $('levelDesc'),
+    namesToggle: $('namesToggle'), rhythmToggle: $('rhythmToggle'),
     streak: $('streak'), streakChip: $('streakChip'), best: $('best'), toast: $('toast'),
+    savedBtn: $('savedBtn'), savedCount: $('savedCount'), savedSheet: $('savedSheet'),
+    savedList: $('savedList'), savedClose: $('savedClose'), savedTitleCount: $('savedTitleCount'),
 };
 const level = () => LEVELS[state.level];
-const rand = n => Math.floor(Math.random() * n);
+const quizLen = () => state.slots.length;
 
 /* =========================================================
  * 게임 흐름
  * ========================================================= */
-function newQuiz(){
-    const {len, pool} = level();
-    const q = [];
-    for(let i = 0; i < len; i++) q.push(pool[rand(pool.length)]);
-    return q;
-}
-
 async function listen(){
     if(state.playing || !state.loaded) return;
     if(state.phase === 'idle' || state.phase === 'result'){
-        state.quiz = newQuiz();
+        state.melody = makeMelody(state.level, state.rhythm);
+        state.slots = slotsOf(state.melody);
         state.answer = [];
         state.replays = 0;
         state.lastAdded = -1;
@@ -505,18 +831,19 @@ async function listen(){
 
     const wasAnswering = state.phase === 'answering';
     if(!wasAnswering) state.phase = 'listening';
-    await playMelody(state.quiz, {staffHighlight: !wasAnswering, keyHighlight: false});
+    await playMelody(state.melody, {staffHighlight: !wasAnswering, keyHighlight: false});
     if(state.phase === 'listening') state.phase = 'answering';
     render();
 }
 
-async function playMelody(ids, {staffHighlight = true, keyHighlight = true} = {}){
+async function playMelody(m, {pitches = null, staffHighlight = true, keyHighlight = true, onDone} = {}){
+    const {events, total} = melodyEvents(m, pitches);
     state.playing = true;
     state.playingIndex = -1;
     render();
-    const done = await audio.sequence(ids, (i, id) => {
-        state.playingIndex = staffHighlight ? i : -1;
-        if(keyHighlight && i >= 0) flashKey(id);
+    const done = await audio.sequence(events, total, (i, ev) => {
+        state.playingIndex = staffHighlight && i >= 0 ? ev.ni : -1;
+        if(keyHighlight && i >= 0) flashKey(ev.id, ev.sec);
         renderStaff();
     });
     if(done){
@@ -524,11 +851,13 @@ async function playMelody(ids, {staffHighlight = true, keyHighlight = true} = {}
         state.playingIndex = -1;
         render();
     }
+    onDone && onDone(done);
+    return done;
 }
 
 function addNote(id){
     if(state.phase !== 'answering' || state.playing) return;
-    if(state.answer.length >= state.quiz.length){
+    if(state.answer.length >= quizLen()){
         toast('칸이 다 찼어요. 음표를 눌러 지우거나 제출하세요.');
         return;
     }
@@ -537,24 +866,23 @@ function addNote(id){
     render();
 }
 
-function removeNote(i){
+function removeNote(k){
     if(state.phase !== 'answering' || state.playing) return;
-    if(i < 0 || i >= state.answer.length) return;
-    state.answer.splice(i, 1);
+    if(k < 0 || k >= state.answer.length) return;
+    state.answer.splice(k, 1);
     state.lastAdded = -1;
     render();
 }
 
 function submit(){
     if(state.phase !== 'answering' || state.playing) return;
-    if(state.answer.length !== state.quiz.length){
-        toast(`${state.quiz.length}개를 모두 채워주세요.`);
+    if(state.answer.length !== quizLen()){
+        toast(`${quizLen()}개를 모두 채워주세요.`);
         return;
     }
     state.phase = 'result';
     state.lastAdded = -1;
-    const correct = countCorrect();
-    if(correct === state.quiz.length){
+    if(countCorrect() === quizLen()){
         state.streak++;
         if(state.streak > (state.best[state.level] || 0)){
             state.best[state.level] = state.streak;
@@ -568,144 +896,407 @@ function submit(){
 }
 
 function countCorrect(){
-    return state.quiz.reduce((c, id, i) => c + (state.answer[i] === id ? 1 : 0), 0);
+    return state.slots.reduce((c, ni, k) => c + (state.answer[k] === state.melody.notes[ni].id ? 1 : 0), 0);
+}
+
+function resetRound(){
+    audio.stopAll();
+    state.phase = 'idle';
+    state.melody = null; state.slots = []; state.answer = []; state.playing = false; state.playingIndex = -1;
 }
 
 function setLevel(lv){
-    if(!LEVELS[lv] || lv === state.level) return;
-    if(state.phase === 'listening' || state.phase === 'answering') return;
-    audio.stopAll();
+    if(!LEVELS[lv] || lv === state.level || isQuizLocked()) return;
     state.level = lv;
     state.streak = 0;
     store.set('level', lv);
-    state.phase = 'idle';
-    state.quiz = []; state.answer = []; state.playing = false; state.playingIndex = -1;
+    resetRound();
+    render();
+}
+
+function isQuizLocked(){ return state.phase === 'listening' || state.phase === 'answering'; }
+
+/* ---------- 보관함 ---------- */
+const melodyKey = m => (m.rhythm ? 'r' : 'f') + m.notes.map(x => (x.rest ? 'r' : x.id) + ':' + x.d + (x.tup ? 't' + x.tup : '')).join(',');
+const isSaved = m => !!m && state.saved.some(s => melodyKey(s) === melodyKey(m));
+
+function toggleSaveCurrent(){
+    const m = state.melody;
+    if(!m) return;
+    if(isSaved(m)){
+        state.saved = state.saved.filter(s => melodyKey(s) !== melodyKey(m));
+        toast('보관함에서 뺐어요.');
+    }else{
+        state.saved.unshift({notes: m.notes.map(x => ({...x})), rhythm: m.rhythm, level: m.level, at: Date.now()});
+        toast('보관함에 저장했어요 ★');
+        bump(els.savedBtn);
+    }
+    store.set('saved', state.saved);
     render();
 }
 
 /* =========================================================
- * 렌더링
+ * 악보 그리기
  * ========================================================= */
 const STAFF = {
-    left: 74, right: 348,
     bottomLine: 100,   // 미(E4) 줄
     half: 6,           // 줄-칸 간격
+    width: 360,
 };
 const stepY = step => STAFF.bottomLine - (step - 2) * STAFF.half;
 
-function slotX(i, n){
-    const w = (STAFF.right - STAFF.left) / n;
-    return STAFF.left + w * (i + .5);
+/** 틱 → 표기 모양 {kind: w|h|q, level: 꼬리/빔 수, dot} */
+function shapeOf(x){
+    let d = x.d;
+    if(x.tup === 3) d = d * 3 / 2;
+    else if(x.tup === 6) d = d * 6 / 4;
+    const map = {
+        96: {kind: 'w', level: 0}, 72: {kind: 'h', level: 0, dot: true}, 48: {kind: 'h', level: 0},
+        36: {kind: 'q', level: 0, dot: true}, 24: {kind: 'q', level: 0},
+        18: {kind: 'q', level: 1, dot: true}, 12: {kind: 'q', level: 1},
+        9: {kind: 'q', level: 2, dot: true}, 6: {kind: 'q', level: 2}, 3: {kind: 'q', level: 3},
+    };
+    return map[d] || {kind: 'q', level: 0};
 }
 
-function noteSVG(id, x, cls, idx){
-    const n = NOTE[id];
-    const y = stepY(n.step);
-    const up = n.step < 6;   // 시보다 낮으면 기둥이 위로
-    let s = `<g transform="translate(${x} ${y})"><g class="note ${cls}" ${idx != null ? `data-idx="${idx}"` : ''}>`;
-    s += `<rect class="hit" x="-18" y="-40" width="34" height="80"/>`;
-    if(n.step === 0) s += `<line class="ledger" x1="-11" x2="11" y1="0" y2="0"/>`;
-    if(n.sharp) s += `<text class="sharp" x="-21" y="5">♯</text>`;
-    s += `<ellipse class="head" rx="6.4" ry="4.5" transform="rotate(-20)"/>`;
-    s += up
-        ? `<line class="stem" x1="5.8" x2="5.8" y1="-1.5" y2="-34"/>`
-        : `<line class="stem" x1="-5.8" x2="-5.8" y1="1.5" y2="34"/>`;
+const UNIT = 17;   // 가중치 1당 최소 폭
+function weightOf(x){
+    const sh = shapeOf(x);
+    let w = .75 + .85 * Math.sqrt(x.d / TPB);
+    if(!x.rest && x.id && NOTE[x.id].sharp) w += .8;
+    if(sh.dot) w += .3;
+    return w;
+}
+
+/** 음표 x 위치, 마디선, 필요한 전체 폭 계산 */
+function layout(m, left){
+    const notes = m.notes;
+    const n = notes.length;
+    if(!m.rhythm){
+        const right = STAFF.width - 10;
+        const w = (right - left) / n;
+        return {xs: notes.map((_, i) => left + w * (i + .5)), cellW: notes.map(() => w), bars: [], width: STAFF.width};
+    }
+    // 마디별로 나누기
+    const groups = [];
+    let tick = 0;
+    notes.forEach((x, i) => {
+        const b = Math.floor(tick / BAR + 1e-6);
+        (groups[b] = groups[b] || []).push(i);
+        tick += x.d;
+    });
+    const padL = 12, padR = 6;
+    const sums = groups.map(g => g.reduce((s, i) => s + weightOf(notes[i]), 0));
+    const need = left + sums.reduce((s, x) => s + x * UNIT + padL + padR, 0) + 10;
+    const width = Math.max(STAFF.width, Math.ceil(need));
+    const right = width - 10;
+    const totalW = sums.reduce((s, x) => s + x, 0);
+    const avail = right - left - groups.length * (padL + padR);
+    const xs = [], cellW = [], bars = [];
+    let x0 = left;
+    groups.forEach((g, b) => {
+        const barW = padL + padR + avail * sums[b] / totalW;
+        const k = (barW - padL - padR) / sums[b];
+        let acc = 0;
+        g.forEach(i => {
+            const w = weightOf(notes[i]);
+            const sharp = !notes[i].rest && notes[i].id && NOTE[notes[i].id].sharp ? .8 : 0;
+            xs[i] = x0 + padL + (acc + sharp) * k + 4;
+            cellW[i] = w * k;
+            acc += w;
+        });
+        x0 += barW;
+        if(b < groups.length - 1) bars.push(x0);
+    });
+    return {xs, cellW, bars, width, right};
+}
+
+/** 음표 머리/기둥/꼬리 */
+function noteSVG(o){
+    const n = o.pitch ? NOTE[o.pitch] : null;
+    const step = n ? n.step : 6;
+    const y = stepY(step);
+    const sh = o.shape;
+    let s = `<g transform="translate(${o.x} ${y})"><g class="note ${o.cls || ''}" ${o.idx != null ? `data-idx="${o.idx}"` : ''}>`;
+    s += `<rect class="hit" x="-14" y="-40" width="26" height="80"/>`;
+    if(n && step === 0) s += `<line class="ledger" x1="-11" x2="11" y1="0" y2="0"/>`;
+    if(n && n.sharp) s += SHARP_SVG;
+    const rx = sh.kind === 'w' ? 7.4 : 6.4, ry = sh.kind === 'w' ? 5 : 4.5;
+    s += `<ellipse class="head ${sh.kind !== 'q' ? 'hollow' : ''}" rx="${rx}" ry="${ry}" transform="rotate(-20)"/>`;
+    if(!o.headOnly){
+        if(sh.dot) s += `<circle class="dot" cx="11" cy="${step % 2 === 0 ? -4 : 0}" r="1.7"/>`;
+        if(sh.kind !== 'w' && o.stem){
+            const up = o.stem === 'up';
+            const tip = o.stemTo != null ? o.stemTo - y : (up ? -1 : 1) * (sh.level >= 3 ? 38 : sh.level === 2 ? 34 : 31);
+            const sx = up ? 5.8 : -5.8;
+            s += `<line class="stem" x1="${sx}" x2="${sx}" y1="${up ? -1.5 : 1.5}" y2="${tip}"/>`;
+            if(o.flags){
+                for(let f = 0; f < o.flags; f++){
+                    const fy = tip + (up ? 1 : -1) * f * 6;
+                    s += up
+                        ? `<path class="flag" d="M${sx} ${fy} c1 6 9 8 8 16"/>`
+                        : `<path class="flag" d="M${sx} ${fy} c1 -6 9 -8 8 -16"/>`;
+                }
+            }
+        }
+    }
     s += `</g></g>`;
     return s;
 }
 
-function renderStaff(){
-    const n = state.quiz.length || level().len;
-    const w = (STAFF.right - STAFF.left) / n;
-    let s = '';
+// ♯: 세로줄 2개 + 기울어진 굵은 가로줄 2개 (음표 머리 높이에 정확히 맞춤)
+const SHARP_SVG = '<g class="sharp">'
+    + '<line x1="-17" x2="-17" y1="-7.5" y2="9" />'
+    + '<line x1="-13" x2="-13" y1="-9" y2="7.5" />'
+    + '<path d="M-20 -1.2 L-10 -4.2 L-10 -1.8 L-20 1.2 Z"/>'
+    + '<path d="M-20 4.8 L-10 1.8 L-10 4.2 L-20 7.2 Z"/>'
+    + '</g>';
 
-    // 칸 배경
-    for(let i = 0; i < n; i++){
-        let cls = '';
-        if(state.playingIndex === i) cls = 'playing';
-        else if(state.phase === 'answering' && !state.playing && i === state.answer.length) cls = 'current';
-        s += `<rect class="slot-bg ${cls}" x="${STAFF.left + w * i + 3}" y="20" width="${w - 6}" height="114" rx="10"/>`;
-    }
+const REST_GLYPH = {w: '𝄻', h: '𝄼', 0: '𝄽', 1: '𝄾', 2: '𝄿', 3: '𝅀'};
+function restSVG(x, sh, cls){
+    const glyph = sh.kind === 'w' ? REST_GLYPH.w : sh.kind === 'h' ? REST_GLYPH.h : REST_GLYPH[sh.level];
+    const y = sh.kind === 'q' ? 100 : 88;
+    let s = `<text class="rest ${cls || ''}" x="${x}" y="${y}" text-anchor="middle">${glyph}</text>`;
+    if(sh.dot) s += `<circle class="rest-dot" cx="${x + 10}" cy="${stepY(7)}" r="1.7"/>`;
+    return s;
+}
+
+/**
+ * 악보 전체 SVG (안쪽 내용 + viewBox 폭)
+ * p: {melody, mode: idle|listening|answering|result|view, answer, playingIndex, currentIndex(음표 인덱스), newIndex(칸 번호), compact}
+ */
+function staffSVG(p){
+    const m = p.melody;
+    const rhythm = m ? m.rhythm : p.rhythm;
+    const left = rhythm ? 80 : 72;
+    const L = m && m.notes.length ? layout(m, left) : {xs: [], cellW: [], bars: [], width: STAFF.width};
+    const W = L.width;
+    const right = W - 10;
+    let s = '';
 
     // 오선
     for(let k = 0; k < 5; k++){
         const y = STAFF.bottomLine - k * STAFF.half * 2;
-        s += `<line class="ln" x1="8" x2="352" y1="${y}" y2="${y}"/>`;
+        s += `<line class="ln" x1="8" x2="${W - 8}" y1="${y}" y2="${y}"/>`;
     }
     s += `<text class="clef" x="12" y="${STAFF.bottomLine + 13}">𝄞</text>`;
+    if(rhythm){
+        s += `<text class="tsig" x="62" y="${stepY(9) + 9}" text-anchor="middle">4</text>`;
+        s += `<text class="tsig" x="62" y="${stepY(5) + 9}" text-anchor="middle">4</text>`;
+    }
+    if(!m || !m.notes.length) return {svg: s, width: W};
 
-    // 음표
-    const showQuizAll = state.phase === 'result';
-    for(let i = 0; i < n; i++){
-        const x = slotX(i, n);
-        const a = state.answer[i];
-        const q = state.quiz[i];
-        const playingCls = state.playingIndex === i ? ' playing' : '';
+    const notes = m.notes;
+    const {xs, cellW, bars} = L;
+    const slotIdx = {};   // 음표 인덱스 → 칸 번호
+    let k = 0;
+    notes.forEach((x, i) => { if(!x.rest) slotIdx[i] = k++; });
 
-        if(showQuizAll){
-            const ok = a === q;
-            if(!ok && q){
-                // 같은 높이(샵 차이)면 살짝 옆으로
-                const dx = a && NOTE[a].step === NOTE[q].step ? 14 : 0;
-                s += noteSVG(q, x + dx, 'ghost' + playingCls);
-            }
-            if(a) s += noteSVG(a, x, (ok ? 'good' : 'bad') + playingCls, i);
-        }else if(a){
-            s += noteSVG(a, x, (i === state.lastAdded ? 'new' : '') + playingCls, i);
-        }else if(state.phase === 'answering' || state.phase === 'listening'){
-            const cur = state.phase === 'answering' && i === state.answer.length && !state.playing;
-            s += `<circle class="slot-mark ${cur ? 'current' : ''}" cx="${x}" cy="${stepY(4)}" r="5"/>`;
-        }
+    // 칸 배경 (재생/현재 칸)
+    if(!p.compact){
+        notes.forEach((_, i) => {
+            let cls = '';
+            if(p.playingIndex === i) cls = 'playing';
+            else if(p.currentIndex === i) cls = 'current';
+            if(!cls) return;
+            const w = Math.max(20, Math.min(cellW[i] + 4, 44));
+            s += `<rect class="slot-bg ${cls}" x="${xs[i] - w / 2}" y="24" width="${w}" height="108" rx="9"/>`;
+        });
     }
 
-    els.staff.innerHTML = s;
-    els.staff.classList.toggle('locked', state.phase !== 'answering' || state.playing);
+    // 마디선
+    bars.forEach(x => { s += `<line class="bar" x1="${x}" x2="${x}" y1="${stepY(10)}" y2="${stepY(2)}"/>`; });
+    if(rhythm){
+        s += `<line class="bar" x1="${right - 4}" x2="${right - 4}" y1="${stepY(10)}" y2="${stepY(2)}"/>`;
+        s += `<line class="bar end" x1="${right}" x2="${right}" y1="${stepY(10)}" y2="${stepY(2)}"/>`;
+    }
+
+    // 각 음의 표시 정보
+    const items = notes.map((q, i) => {
+        const sh = rhythm ? shapeOf(q) : {kind: 'q', level: 0};
+        if(q.rest) return {i, rest: true, sh, x: xs[i], g: q.g, tup: q.tup, cls: p.playingIndex === i ? 'playing' : ''};
+        const kk = slotIdx[i];
+        let pitch = null, cls = 'slot', ghost = null;
+        if(p.mode === 'view'){ pitch = q.id; cls = ''; }
+        else if(p.mode === 'result'){
+            pitch = p.answer[kk];
+            const ok = pitch === q.id;
+            cls = ok ? 'good' : 'bad';
+            if(!ok) ghost = q.id;
+        }else if(p.mode === 'answering' && p.answer[kk] != null){
+            pitch = p.answer[kk];
+            cls = kk === p.newIndex ? 'new' : '';
+        }else{
+            cls = 'slot' + (p.currentIndex === i ? ' current' : '');
+        }
+        if(p.playingIndex === i) cls += ' playing';
+        const step = pitch ? NOTE[pitch].step : 6;
+        return {i, k: kk, pitch, cls, ghost, step, sh, x: xs[i], g: q.g, tup: q.tup,
+            idx: pitch && p.mode === 'answering' ? kk : null};
+    });
+
+    // 정답 유령 음표(머리만)
+    items.forEach(it => {
+        if(!it.ghost) return;
+        const dx = it.pitch && NOTE[it.pitch].step === NOTE[it.ghost].step ? 12 : 0;
+        s += noteSVG({pitch: it.ghost, x: it.x + dx, shape: it.sh, cls: 'ghost', headOnly: true});
+    });
+
+    // 빔 그룹: 같은 조각 안에서 이어진, 꼬리가 있는 음표들
+    const beamGroups = [];
+    if(rhythm){
+        let cur = [];
+        const flush = () => { if(cur.length > 1) beamGroups.push(cur); cur = []; };
+        items.forEach((it, idx) => {
+            const prev = items[idx - 1];
+            if(it.rest || it.sh.level < 1){ flush(); return; }
+            if(cur.length && prev && prev.g !== it.g) flush();
+            cur.push(it);
+        });
+        flush();
+    }
+    const inBeam = new Set(beamGroups.flat().map(it => it.i));
+    const tops = {};   // 잇단음표 표시용: 각 음의 가장 높은 y
+
+    beamGroups.forEach(grp => {
+        const avg = grp.reduce((s, it) => s + it.step, 0) / grp.length;
+        const up = avg < 6;
+        const maxLv = Math.max(...grp.map(it => it.sh.level));
+        const ys = grp.map(it => stepY(it.step));
+        const ext = 30 + (maxLv >= 3 ? 6 : 0);
+        const beamY = up ? Math.min(...ys) - ext : Math.max(...ys) + ext;
+        const sxOf = it => it.x + (up ? 5.8 : -5.8);
+        grp.forEach(it => {
+            s += noteSVG({pitch: it.pitch, x: it.x, shape: it.sh, cls: it.cls, idx: it.idx, stem: up ? 'up' : 'down', stemTo: beamY});
+            tops[it.i] = up ? beamY : stepY(it.step) - 6;
+        });
+        const base = grp.map(it => it.cls.split(' ')[0]);
+        const bc = base.every(c => c === base[0]) && base[0] !== 'new' ? base[0] : base.includes('slot') ? 'slot' : '';
+        const bar = (x1, x2, lv) => {
+            const off = (lv - 1) * 6;
+            const y = up ? beamY + off : beamY - off - 4;
+            return `<rect class="beam ${bc}" x="${Math.min(x1, x2) - .7}" y="${y}" width="${Math.abs(x2 - x1) + 1.4}" height="4"/>`;
+        };
+        s += bar(sxOf(grp[0]), sxOf(grp[grp.length - 1]), 1);
+        for(let lv = 2; lv <= 3; lv++){
+            grp.forEach((it, j) => {
+                if(it.sh.level < lv) return;
+                const nx = grp[j + 1], pv = grp[j - 1];
+                if(nx && nx.sh.level >= lv){ s += bar(sxOf(it), sxOf(nx), lv); return; }
+                if(pv && pv.sh.level >= lv) return;
+                s += pv ? bar(sxOf(it) - 7, sxOf(it), lv) : bar(sxOf(it), sxOf(it) + 7, lv);
+            });
+        }
+    });
+
+    // 나머지 음표/쉼표
+    items.forEach(it => {
+        if(inBeam.has(it.i)) return;
+        if(it.rest){
+            s += restSVG(it.x, it.sh, it.cls);
+            tops[it.i] = 52;
+            return;
+        }
+        const up = it.step < 6;
+        s += noteSVG({
+            pitch: it.pitch, x: it.x, shape: it.sh, cls: it.cls, idx: it.idx,
+            stem: up ? 'up' : 'down', flags: it.sh.level,
+        });
+        tops[it.i] = up ? stepY(it.step) - 31 - (it.sh.level >= 2 ? 4 : 0) : stepY(it.step) - 6;
+    });
+
+    // 잇단음표 번호
+    if(rhythm){
+        const tupGroups = {};
+        items.forEach(it => { if(it.tup) (tupGroups[it.g] = tupGroups[it.g] || []).push(it); });
+        Object.values(tupGroups).forEach(grp => {
+            const x1 = grp[0].x - 4, x2 = grp[grp.length - 1].x + 8;
+            const y = Math.min(44, ...grp.map(it => tops[it.i])) - 7;
+            const cx = (x1 + x2) / 2;
+            s += `<g class="tup"><line x1="${x1}" x2="${cx - 5}" y1="${y}" y2="${y}"/><line x1="${cx + 5}" x2="${x2}" y1="${y}" y2="${y}"/>`
+               + `<line x1="${x1}" x2="${x1}" y1="${y}" y2="${y + 3}"/><line x1="${x2}" x2="${x2}" y1="${y}" y2="${y + 3}"/>`
+               + `<text x="${cx}" y="${y + 3.5}" text-anchor="middle">${grp[0].tup}</text></g>`;
+        });
+    }
+    return {svg: s, width: W, xs};
 }
 
-function renderMarks(){
-    const n = state.quiz.length || level().len;
-    els.marks.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
-    if(state.phase !== 'result'){ els.marks.innerHTML = ''; return; }
-    els.marks.innerHTML = state.quiz.map((q, i) => {
-        const a = state.answer[i];
-        return a === q
-            ? `<span class="good">✓ ${NOTE[q].name}</span>`
-            : `<span class="bad">${NOTE[a].name}→${NOTE[q].name}</span>`;
+function setStaff(svgEl, out){
+    svgEl.setAttribute('viewBox', `0 16 ${out.width} 122`);
+    svgEl.innerHTML = out.svg;
+}
+
+function renderStaff(){
+    const m = state.melody;
+    const answering = state.phase === 'answering' && !state.playing;
+    const out = staffSVG({
+        melody: m && state.phase !== 'idle' ? m : null,
+        rhythm: state.rhythm,
+        mode: state.phase,
+        answer: state.answer,
+        playingIndex: state.playingIndex,
+        currentIndex: answering ? state.slots[state.answer.length] : -1,
+        newIndex: state.lastAdded,
+    });
+    setStaff(els.staff, out);
+    els.staff.classList.toggle('locked', !answering);
+    renderMarks(out);
+}
+
+function renderMarks(out){
+    const m = state.melody;
+    if(state.phase !== 'result' || !m){ els.marks.innerHTML = ''; return; }
+    els.marks.innerHTML = state.slots.map((ni, k) => {
+        const q = m.notes[ni];
+        const ok = state.answer[k] === q.id;
+        const left = (out.xs[ni] / out.width * 100).toFixed(2);
+        return `<span class="${ok ? 'good' : 'bad'}" style="left:${left}%">${ok ? '✓' : NOTE[q.id].name}</span>`;
     }).join('');
 }
 
+/* =========================================================
+ * 화면 그리기
+ * ========================================================= */
 function renderGuide(){
-    const len = state.quiz.length || level().len;
+    const len = quizLen();
     let h = '';
     if(!state.loaded){
         h = '음을 불러오는 중…';
     }else if(state.phase === 'idle'){
-        h = state.playing
-            ? '멜로디 재생 중…'
-            : '건반을 눌러 <em>음을 익혀보세요</em>.<small>준비되면 문제를 들어보세요. 문제가 시작되면 건반 소리는 꺼집니다.</small>';
+        h = '건반을 눌러 <em>음을 익혀보세요</em>.<small>준비되면 문제를 들어보세요. 문제가 시작되면 건반 소리는 꺼집니다.</small>';
     }else if(state.phase === 'listening'){
-        h = '잘 들어보세요…<small>' + len + '개의 음이 재생됩니다.</small>';
+        h = '잘 들어보세요…<small>' + len + '개의 음이 재생됩니다.' + (state.melody.rhythm ? ' 박자는 악보에 표시돼요.' : '') + '</small>';
     }else if(state.phase === 'answering'){
         h = state.playing
             ? '다시 듣는 중…'
-            : `들은 순서대로 건반을 눌러 <em>받아적으세요</em> (${state.answer.length}/${len})<small>잘못 적은 음표는 눌러서 지울 수 있어요.</small>`;
+            : `들은 순서대로 건반을 눌러 <em>음높이를 적으세요</em> (${state.answer.length}/${len})<small>잘못 적은 음표는 눌러서 지울 수 있어요. 마음에 드는 멜로디는 ★로 저장하세요.</small>`;
     }else if(state.phase === 'result'){
         const c = countCorrect();
         const perfect = c === len;
         h = perfect
             ? `완벽해요! <em>${len}개 모두 정답</em> 🎉`
             : `<em>${len}개 중 ${c}개</em> 맞았어요.`;
-        h += `<small>${perfect && state.streak > 1 ? `${state.streak}연속 만점! · ` : ''}다시 듣기 ${state.replays}회 · 주황색 음표가 정답이에요.</small>`;
+        h += `<small>${perfect && state.streak > 1 ? `${state.streak}연속 만점! · ` : ''}다시 듣기 ${state.replays}회${perfect ? '' : ' · 주황색 음표가 정답이에요.'}</small>`;
     }
     els.guide.innerHTML = h;
 }
 
 const ICON = {
     play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+    stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     replay: '<svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',
     back: '<svg viewBox="0 0 24 24"><path d="M21 5H8.4a2 2 0 0 0-1.5.7L2 12l4.9 6.3a2 2 0 0 0 1.5.7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zm-3.3 10.3-1.4 1.4L13.6 14l-2.7 2.7-1.4-1.4 2.7-2.7-2.7-2.7 1.4-1.4 2.7 2.7 2.7-2.7 1.4 1.4-2.7 2.7z"/></svg>',
     next: '<svg viewBox="0 0 24 24"><path d="M13.3 5.3 12 6.6l4.4 4.4H4v2h12.4L12 17.4l1.3 1.3L20 12z"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    starOn: '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    download: '<svg viewBox="0 0 24 24"><path d="M11 4h2v8.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zm-3 6h12l-1 12H7z"/></svg>',
 };
+
+function starBtn(){
+    const on = isSaved(state.melody);
+    return `<button class="btn icon ${on ? 'on' : ''}" data-act="save" aria-label="${on ? '보관함에서 빼기' : '보관함에 저장'}">${on ? ICON.starOn : ICON.star}</button>`;
+}
 
 function renderControls(){
     const p = state.phase;
@@ -714,17 +1305,19 @@ function renderControls(){
     if(p === 'idle' || p === 'listening'){
         h = `<button class="btn primary wide" data-act="listen" ${busy || !state.loaded ? 'disabled' : ''}>${ICON.play}문제 듣기</button>`;
     }else if(p === 'answering'){
-        const full = state.answer.length === state.quiz.length;
+        const full = state.answer.length === quizLen();
         h = `<button class="btn" data-act="listen" ${busy ? 'disabled' : ''}>${ICON.replay}다시 듣기${state.replays ? `<span class="badge">${state.replays}</span>` : ''}</button>`
-          + `<button class="btn" data-act="undo" aria-label="마지막 음 지우기" ${busy || !state.answer.length ? 'disabled' : ''}>${ICON.back}</button>`
+          + `<button class="btn icon" data-act="undo" aria-label="마지막 음 지우기" ${busy || !state.answer.length ? 'disabled' : ''}>${ICON.back}</button>`
+          + starBtn()
           + `<button class="btn ${full ? 'primary' : ''}" data-act="submit" ${busy || !full ? 'disabled' : ''}>제출</button>`;
     }else if(p === 'result'){
         h = `<button class="btn" data-act="playQuiz" ${busy ? 'disabled' : ''}>정답 듣기</button>`
           + `<button class="btn" data-act="playMine" ${busy ? 'disabled' : ''}>내 답 듣기</button>`
-          + `<button class="btn primary" data-act="listen" ${busy ? 'disabled' : ''}>다음 문제${ICON.next}</button>`;
+          + starBtn()
+          + `<button class="btn primary" data-act="listen" ${busy ? 'disabled' : ''}>다음${ICON.next}</button>`;
     }
     els.controls.innerHTML = h;
-    els.controls.classList.toggle('row3', p === 'result');
+    els.controls.classList.toggle('row', p === 'result' || p === 'answering');
 }
 
 function renderPiano(){
@@ -740,41 +1333,129 @@ function renderPiano(){
         els.piano.innerHTML = html;
     }
     els.piano.classList.toggle('show-names', state.showNames);
-    els.piano.classList.toggle('disabled', state.playing && state.phase !== 'result' && state.phase !== 'idle');
+    els.piano.classList.toggle('disabled', state.playing && isQuizLocked());
 }
 
 function renderOptions(){
-    const lockLevel = state.phase === 'listening' || state.phase === 'answering';
+    const lock = isQuizLocked();
     els.levelSeg.querySelectorAll('button').forEach(b => {
         b.setAttribute('aria-pressed', b.dataset.level === state.level);
-        b.disabled = lockLevel;
+        b.disabled = lock;
     });
-    els.levelDesc.textContent = level().desc;
+    const lv = level();
+    const fc = FREE_COUNT[state.level];
+    els.levelDesc.textContent = state.rhythm ? lv.desc : lv.desc.split(' · ')[0] + ` · ${fc[0]}~${fc[1]}음`;
     els.namesToggle.setAttribute('aria-pressed', state.showNames);
+    els.rhythmToggle.setAttribute('aria-pressed', state.rhythm);
+    els.rhythmToggle.disabled = lock;
     els.streak.textContent = state.streak;
-    $('best').textContent = state.best[state.level] || 0;
+    els.best.textContent = state.best[state.level] || 0;
+    els.savedCount.textContent = state.saved.length;
 }
 
 function render(){
     renderOptions();
     renderGuide();
     renderStaff();
-    renderMarks();
     renderControls();
     renderPiano();
 }
 
+/* ---------- 보관함 화면 ---------- */
+let sheetPlaying = -1;
+let deleteArmed = -1;
+
+function fmtDate(t){
+    const d = new Date(t);
+    const p = x => String(x).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function renderSaved(){
+    els.savedTitleCount.textContent = state.saved.length ? state.saved.length : '';
+    if(!state.saved.length){
+        els.savedList.innerHTML = `<li class="empty">아직 저장한 멜로디가 없어요.<br>게임 중 마음에 드는 멜로디가 나오면 ★를 눌러 저장하세요.</li>`;
+        return;
+    }
+    els.savedList.innerHTML = state.saved.map((m, i) => {
+        const names = m.notes.filter(x => !x.rest).map(x => NOTE[x.id].name).join(' ');
+        const lv = LEVELS[m.level] ? LEVELS[m.level].label : '';
+        const out = staffSVG({melody: m, mode: 'view', compact: true});
+        return `<li>
+            <svg class="staff" viewBox="0 16 ${out.width} 122" aria-label="저장한 멜로디 악보">${out.svg}</svg>
+            <div class="saved-meta">
+                <p><b>${names}</b>${fmtDate(m.at)} · ${lv}${m.rhythm ? ' · 리듬' : ''}</p>
+                <div class="saved-acts">
+                    <button data-sact="play" data-i="${i}" class="${sheetPlaying === i ? 'playing' : ''}" aria-label="재생">${sheetPlaying === i ? ICON.stop : ICON.play}</button>
+                    <button data-sact="midi" data-i="${i}" aria-label="MIDI 내려받기">${ICON.download}&nbsp;MIDI</button>
+                    <button data-sact="del" data-i="${i}" class="${deleteArmed === i ? 'confirm' : ''}" aria-label="삭제">${deleteArmed === i ? '삭제?' : ICON.trash}</button>
+                </div>
+            </div>
+        </li>`;
+    }).join('');
+}
+
+function openSaved(){
+    if(state.playing && isQuizLocked()) return;
+    deleteArmed = -1;
+    renderSaved();
+    if(els.savedSheet.showModal) els.savedSheet.showModal();
+    else els.savedSheet.setAttribute('open', '');
+}
+
+function closeSaved(){
+    if(sheetPlaying >= 0){ audio.stopAll(); sheetPlaying = -1; state.playing = false; state.playingIndex = -1; render(); }
+    if(els.savedSheet.close) els.savedSheet.close();
+    else els.savedSheet.removeAttribute('open');
+}
+
+els.savedList.addEventListener('click', e => {
+    const b = e.target.closest('[data-sact]');
+    if(!b) return;
+    audio.unlock();
+    const i = +b.dataset.i;
+    const m = state.saved[i];
+    if(!m) return;
+    const act = b.dataset.sact;
+    if(act !== 'del') deleteArmed = -1;
+
+    if(act === 'play'){
+        if(sheetPlaying === i){
+            audio.stopAll();
+            sheetPlaying = -1; state.playing = false;
+            render(); renderSaved();
+            return;
+        }
+        sheetPlaying = i;
+        renderSaved();
+        playMelody(m, {staffHighlight: false, onDone: () => { if(sheetPlaying === i){ sheetPlaying = -1; renderSaved(); } }});
+    }else if(act === 'midi'){
+        downloadMidi(m);
+    }else if(act === 'del'){
+        if(deleteArmed !== i){ deleteArmed = i; renderSaved(); return; }
+        deleteArmed = -1;
+        if(sheetPlaying === i){ audio.stopAll(); sheetPlaying = -1; state.playing = false; }
+        state.saved.splice(i, 1);
+        store.set('saved', state.saved);
+        render(); renderSaved();
+    }
+});
+els.savedBtn.addEventListener('click', openSaved);
+els.savedClose.addEventListener('click', closeSaved);
+els.savedSheet.addEventListener('cancel', e => { e.preventDefault(); closeSaved(); });
+els.savedSheet.addEventListener('click', e => { if(e.target === els.savedSheet) closeSaved(); });
+
 /* =========================================================
  * 피드백 효과
  * ========================================================= */
-function flashKey(id){
+function flashKey(id, sec = FREE_BEAT){
     const k = els.piano.querySelector(`[data-id="${id}"]`);
     if(!k) return;
     k.classList.remove('flash');
     void k.offsetWidth;
     k.classList.add('flash');
     clearTimeout(k._ft);
-    k._ft = setTimeout(() => k.classList.remove('flash'), BEAT * 1000 - 80);
+    k._ft = setTimeout(() => k.classList.remove('flash'), Math.max(90, sec * 1000 - 40));
 }
 
 function bump(el){
@@ -794,6 +1475,8 @@ function toast(msg){
 /* =========================================================
  * 입력
  * ========================================================= */
+const sheetOpen = () => els.savedSheet.open;
+
 function pressKey(id){
     audio.unlock();
     const p = state.phase;
@@ -806,7 +1489,7 @@ function pressKey(id){
 }
 
 // 건반: pointerdown으로 즉시 반응, 손가락으로 미끄러지며 연주 가능
-const downKeys = new Map();   // pointerId -> key element
+const downKeys = new Map();
 function keyFromPoint(x, y){
     const el = document.elementFromPoint(x, y);
     return el && el.closest ? el.closest('.key') : null;
@@ -817,8 +1500,7 @@ function keyDown(el, pid){
     if(prev === el) return;
     if(prev) prev.classList.remove('down');
     downKeys.set(pid, el);
-    const blocked = state.playing && (state.phase === 'listening' || state.phase === 'answering');
-    if(blocked) return;
+    if(state.playing && isQuizLocked()) return;
     el.classList.add('down');
     pressKey(+el.dataset.id);
 }
@@ -858,8 +1540,9 @@ els.controls.addEventListener('click', e => {
         listen,
         undo: () => removeNote(state.answer.length - 1),
         submit,
-        playQuiz: () => playMelody(state.quiz),
-        playMine: () => playMelody(state.answer),
+        save: toggleSaveCurrent,
+        playQuiz: () => playMelody(state.melody),
+        playMine: () => playMelody(state.melody, {pitches: state.answer}),
     })[b.dataset.act]();
 });
 
@@ -875,14 +1558,23 @@ els.namesToggle.addEventListener('click', () => {
     render();
 });
 
+els.rhythmToggle.addEventListener('click', () => {
+    if(isQuizLocked()) return;
+    state.rhythm = !state.rhythm;
+    store.set('rhythm', state.rhythm);
+    els.rhythmToggle.blur();
+    resetRound();
+    render();
+});
+
 // 키보드
 window.addEventListener('keydown', e => {
-    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if(e.metaKey || e.ctrlKey || e.altKey || sheetOpen()) return;
     const k = e.key.toLowerCase();
     if(KEYMAP[k] && !e.repeat){
         e.preventDefault();
         const el = els.piano.querySelector(`[data-id="${KEYMAP[k]}"]`);
-        if(!(state.playing && (state.phase === 'listening' || state.phase === 'answering'))){
+        if(!(state.playing && isQuizLocked())){
             el.classList.add('down');
             setTimeout(() => el.classList.remove('down'), 140);
         }
@@ -909,8 +1601,10 @@ document.addEventListener('visibilitychange', () => {
         audio.stopAll();
         state.playing = false;
         state.playingIndex = -1;
+        sheetPlaying = -1;
         if(state.phase === 'listening') state.phase = 'answering';
         render();
+        if(sheetOpen()) renderSaved();
     }
 });
 
